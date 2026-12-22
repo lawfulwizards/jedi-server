@@ -1,0 +1,89 @@
+package com.hibernicus.jedi
+
+import com.sun.net.httpserver.HttpExchange
+import com.sun.net.httpserver.HttpServer
+import kotlinx.serialization.json.*
+import java.net.InetSocketAddress
+import java.util.concurrent.Executors
+
+private const val PROTOCOL = "2025-06-18"
+
+fun main() {
+    runCatching { Config.validate() }.onFailure {
+        System.err.println(it.message)
+        return
+    }
+    val server = HttpServer.create(InetSocketAddress("127.0.0.1", Config.port), 0)
+    server.executor = Executors.newFixedThreadPool(4)
+    server.createContext("/mcp") { ex ->
+        runCatching { handle(ex) }.onFailure { respond(ex, 500, """{"error":"${it.message}"}""") }
+    }
+    server.start()
+    println("listening http://127.0.0.1:${Config.port}/mcp")
+    println("root      : ${Config.root}")
+    println("read-only : ${Config.readOnly}")
+    println("token     : ${Config.token}")
+}
+
+private fun handle(ex: HttpExchange) {
+    if (ex.requestHeaders.getFirst("Authorization") != "Bearer ${Config.token}") {
+        respond(ex, 401, """{"error":"unauthorized"}"""); return
+    }
+    if (ex.requestMethod != "POST") { respond(ex, 405, """{"error":"POST only"}"""); return }
+
+    val req = runCatching { Json.parseToJsonElement(ex.requestBody.readBytes().decodeToString()).jsonObject }.getOrNull()
+        ?: return respond(ex, 400, """{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}""")
+    val reply = dispatch(req)
+    if (reply == null) respond(ex, 202, "") else respond(ex, 200, reply.toString())
+}
+
+private fun dispatch(req: JsonObject): JsonElement? {
+    val id = req["id"] ?: return null
+    val method = req["method"]?.jsonPrimitive?.contentOrNull ?: return null
+    val params = req["params"]?.jsonObject ?: JsonObject(emptyMap())
+
+    fun ok(r: JsonElement) = JsonObject(mapOf("jsonrpc" to JsonPrimitive("2.0"), "id" to id, "result" to r))
+    fun err(c: Int, m: String) = JsonObject(mapOf(
+        "jsonrpc" to JsonPrimitive("2.0"), "id" to id,
+        "error" to buildJsonObject { put("code", c); put("message", m) }
+    ))
+
+    return when (method) {
+        "initialize" -> ok(buildJsonObject {
+            put("protocolVersion", PROTOCOL)
+            putJsonObject("capabilities") { putJsonObject("tools") {} }
+            putJsonObject("serverInfo") { put("name", "jedi-server"); put("version", "0.1.0") }
+        })
+        "ping" -> ok(JsonObject(emptyMap()))
+        "tools/list" -> ok(buildJsonObject {
+            putJsonArray("tools") {
+                Tools.all.forEach { t ->
+                    add(buildJsonObject { put("name", t.name); put("description", t.description); put("inputSchema", t.schema) })
+                }
+            }
+        })
+        "tools/call" -> {
+            val name = params["name"]?.jsonPrimitive?.contentOrNull ?: return err(-32602, "no tool name")
+            val tool = Tools.byName(name) ?: return err(-32602, "unknown tool: $name")
+            if (tool.mutates && Config.readOnly) {
+                return ok(buildJsonObject { put("isError", true); putJsonArray("content") { add(text("read-only: $name")) } })
+            }
+            val out = runCatching { tool.handler(params["arguments"]?.jsonObject ?: JsonObject(emptyMap())) }
+            ok(buildJsonObject {
+                put("isError", out.isFailure)
+                putJsonArray("content") { add(text(out.getOrElse { "error: ${it.message}" })) }
+            })
+        }
+        else -> err(-32601, "no method: $method")
+    }
+}
+
+private fun text(s: String) = buildJsonObject { put("type", "text"); put("text", s) }
+
+private fun respond(ex: HttpExchange, code: Int, body: String) {
+    val b = body.toByteArray()
+    ex.responseHeaders.add("Content-Type", "application/json")
+    ex.sendResponseHeaders(code, if (b.isEmpty()) -1 else b.size.toLong())
+    if (b.isNotEmpty()) ex.responseBody.use { it.write(b) }
+    ex.close()
+}

@@ -1,0 +1,11 @@
+# copy to jedi.properties and edit root=
+
+# absolute path to the project root
+root=~/jedi/jedi-server/bin/jedi-server/
+
+# saber module + package; tools degrade gracefully until it exists
+module=app
+package=com.hibernicus.saber
+
+port=8777
+readOnly=true

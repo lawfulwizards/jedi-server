@@ -28,8 +28,8 @@ object Config {
 
     private fun isWsl(): Boolean =
         System.getenv("WSL_DISTRO_NAME") != null ||
-            runCatching { Files.readString(Paths.get("/proc/version")) }
-                .getOrDefault("").contains("microsoft", true)
+                runCatching { Files.readString(Paths.get("/proc/version")) }
+                    .getOrDefault("").contains("microsoft", true)
 
     private fun normalizePath(input: String): String {
         var s = input.trim().trim('"', '\'').replace('\\', '/')
@@ -56,6 +56,20 @@ object Config {
     val pkg: String = v("JEDI_PACKAGE", "package") ?: "com.hibernicus.saber"
     val pkgPath: String = pkg.replace('.', '/')
 
+    val tuneFile: String = v("JEDI_TUNE_FILE", "tuneFile")
+        ?: "$module/src/commonMain/kotlin/$pkgPath/SaberWorld.kt"
+
+    val tuneParams: Map<String, ClosedFloatingPointRange<Float>> = run {
+        val spec = v("JEDI_TUNE_PARAMS", "tuneParams") ?: ""
+        spec.split(',').mapNotNull { part ->
+            val bits = part.split(':')
+            if (bits.size != 3) return@mapNotNull null
+            val lo = bits[1].toFloatOrNull() ?: return@mapNotNull null
+            val hi = bits[2].toFloatOrNull() ?: return@mapNotNull null
+            bits[0].trim() to lo..hi
+        }.toMap()
+    }
+
     val port: Int = v("JEDI_PORT", "port")?.toIntOrNull() ?: 8777
     val readOnly: Boolean = v("JEDI_READ_ONLY", "readOnly")?.toBoolean() ?: false
     val token: String = v("JEDI_TOKEN", "token") ?: generateAndPersist()
@@ -77,13 +91,13 @@ object Config {
         return p
     }
 
-    /** Root is mandatory; a missing saber module only warns. */
+    /** Root is mandatory; a missing module only warns. */
     fun validate() {
         if (!Files.isDirectory(root)) {
             throw IllegalStateException("root=$root is not a directory")
         }
         if (!Files.isDirectory(root.resolve(module))) {
-            println("warning: $module/ not present - saber tools will report missing")
+            println("warning: $module/ not present - module tools will report missing")
         }
     }
 }

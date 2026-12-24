@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+  body{font:13px system-ui;width:330px;margin:0;padding:12px;background:#14161b;color:#d6dae2}
+  h1{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8b93a3;margin:0 0 8px}
+  h2{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#5d6675;margin:14px 0 6px}
+  ul{list-style:none;margin:0;padding:0;max-height:210px;overflow:auto}
+  li{display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px solid #22262f;align-items:center}
+  li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace;font-size:11px}
+  .fam{color:#c9b8ff}
+  .sc{color:#7fd1ae;font-size:10px;min-width:18px;text-align:right}
+  .sc.low{color:#8b93a3}
+  button{background:#1c2029;color:#9aa4b4;border:1px solid #2a2f3a;border-radius:5px;cursor:pointer;font-size:11px;padding:2px 6px}
+  button:hover{color:#e06c75;border-color:#5f2f34}
+  .empty{color:#5d6675;padding:8px 0;font-size:11px}
+</style>
+<h1>Ad Banhammer</h1>
+<h2>Suspects on this page</h2>
+<ul id="cand"><li class="empty">scanning…</li></ul>
+<h2>Banned</h2>
+<ul id="list"></ul>
+<script src="popup.js"></script>

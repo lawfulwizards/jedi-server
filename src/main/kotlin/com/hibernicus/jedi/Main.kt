@@ -18,14 +18,25 @@ fun main() {
     server.createContext("/mcp") { ex ->
         runCatching { handle(ex) }.onFailure { respond(ex, 500, """{"error":"${it.message}"}""") }
     }
+
+    Stats.start()
     server.start()
     println("listening http://127.0.0.1:${Config.port}/mcp")
     println("root      : ${Config.root}")
     println("read-only : ${Config.readOnly}")
     println("token     : ${Config.token}")
+
 }
 
 private fun handle(ex: HttpExchange) {
+    if (ex.requestMethod == "OPTIONS") {
+        ex.responseHeaders.add("Access-Control-Allow-Origin", "*")
+        ex.responseHeaders.add("Access-Control-Allow-Headers", "authorization, content-type")
+        ex.responseHeaders.add("Access-Control-Allow-Methods", "POST, OPTIONS")
+        ex.sendResponseHeaders(204, -1)
+        ex.close()
+        return
+    }
     if (ex.requestHeaders.getFirst("Authorization") != "Bearer ${Config.token}") {
         respond(ex, 401, """{"error":"unauthorized"}"""); return
     }
@@ -51,27 +62,45 @@ private fun dispatch(req: JsonObject): JsonElement? {
     return when (method) {
         "initialize" -> ok(buildJsonObject {
             put("protocolVersion", PROTOCOL)
-            putJsonObject("capabilities") { putJsonObject("tools") {} }
-            putJsonObject("serverInfo") { put("name", "jedi-server"); put("version", "0.1.0") }
+            putJsonObject("capabilities") {
+                putJsonObject("tools") {} }
+            putJsonObject("serverInfo") {
+                put("name", "jedi-server"); put("version", "0.1.0") }
         })
         "ping" -> ok(JsonObject(emptyMap()))
         "tools/list" -> ok(buildJsonObject {
             putJsonArray("tools") {
                 Tools.all.forEach { t ->
-                    add(buildJsonObject { put("name", t.name); put("description", t.description); put("inputSchema", t.schema) })
+                    add(buildJsonObject {
+                        put("name", t.name);
+                        put("description", t.description);
+                        put("inputSchema", t.schema) })
                 }
             }
         })
         "tools/call" -> {
-            val name = params["name"]?.jsonPrimitive?.contentOrNull ?: return err(-32602, "no tool name")
+            val name = params["name"]?.jsonPrimitive?.contentOrNull
+                ?: return err(-32602, "missing tool name")
             val tool = Tools.byName(name) ?: return err(-32602, "unknown tool: $name")
             if (tool.mutates && Config.readOnly) {
-                return ok(buildJsonObject { put("isError", true); putJsonArray("content") { add(text("read-only: $name")) } })
+                return ok(buildJsonObject {
+                    put("isError", true)
+                    putJsonArray("content") {
+                        add(text("read-only mode: $name cannot run"))
+                    }
+                })
             }
-            val out = runCatching { tool.handler(params["arguments"]?.jsonObject ?: JsonObject(emptyMap())) }
+            val args = params["arguments"]?.jsonObject ?: JsonObject(emptyMap())
+            val t0 = System.currentTimeMillis()
+            Stats.begin(name)
+            val out = runCatching { tool.handler(args) }
+            val failed = out.isFailure
+            Stats.end(System.currentTimeMillis() - t0, failed)
             ok(buildJsonObject {
-                put("isError", out.isFailure)
-                putJsonArray("content") { add(text(out.getOrElse { "error: ${it.message}" })) }
+                put("isError", failed)
+                putJsonArray("content") {
+                    add(text(out.getOrElse { "error: ${it.message}" }))
+                }
             })
         }
         else -> err(-32601, "no method: $method")
@@ -82,6 +111,7 @@ private fun text(s: String) = buildJsonObject { put("type", "text"); put("text",
 
 private fun respond(ex: HttpExchange, code: Int, body: String) {
     val b = body.toByteArray()
+    ex.responseHeaders.add("Access-Control-Allow-Origin", "*")
     ex.responseHeaders.add("Content-Type", "application/json")
     ex.sendResponseHeaders(code, if (b.isEmpty()) -1 else b.size.toLong())
     if (b.isNotEmpty()) ex.responseBody.use { it.write(b) }

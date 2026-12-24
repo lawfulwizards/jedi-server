@@ -1,0 +1,7 @@
+hide.js
+manifest.json
+popup.html
+popup.js
+sw.js
+===COUNT===
+5

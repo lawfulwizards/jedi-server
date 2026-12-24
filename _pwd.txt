@@ -1,0 +1,3 @@
+/mnt/c/Users/lawfu/jedi/jedi-server/bin/jedi-server
+---
+root

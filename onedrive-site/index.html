@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="Remove OneDrive from Windows completely and keep it removed. Verified on Windows 11.">
+<title>Liberating Windows from OneDrive</title>
+<style>
+  :root {
+    --bg: #0d1117; --bg-soft: #161b22; --bg-code: #1c2128;
+    --border: #30363d; --text: #e6edf3; --text-dim: #9198a1; --text-muted: #6e7681;
+    --accent: #2f81f7; --green: #3fb950; --red: #f85149; --yellow: #d29922;
+    --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.65; font-size: 16px; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .hero { border-bottom: 1px solid var(--border); padding: 3rem 2rem 2rem; background: linear-gradient(180deg,#0d1117 0%,#0d1117 60%,rgba(47,129,247,0.04) 100%); }
+  .hero-inner { max-width: 1100px; margin: 0 auto; }
+  .hero h1 { margin: 0 0 0.5rem; font-size: 2.25rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; }
+  .hero p.lead { margin: 0 0 1.25rem; color: var(--text-dim); font-size: 1.1rem; max-width: 60ch; }
+  .badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .badge { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.7rem; border: 1px solid var(--border); border-radius: 999px; font-size: 0.85rem; color: var(--text-dim); background: var(--bg-soft); }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+  .badge.time .dot { background: var(--yellow); }
+  .layout { max-width: 1100px; margin: 0 auto; padding: 2rem; display: grid; grid-template-columns: 240px 1fr; gap: 2.5rem; }
+  .toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; }
+  .toc h2 { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 0 0 0.75rem; font-weight: 600; }
+  .toc ol { list-style: none; padding: 0; margin: 0; counter-reset: toc; }
+  .toc li { counter-increment: toc; margin: 0.2rem 0; }
+  .toc li a { color: var(--text-dim); font-size: 0.9rem; display: block; padding: 0.15rem 0 0.6rem; border-left: 2px solid transparent; }
+  .toc li a::before { content: counter(toc) ". "; color: var(--text-muted); }
+  .toc li a:hover { color: var(--text); border-left-color: var(--accent); text-decoration: none; }
+  .content section { margin-bottom: 2.5rem; scroll-margin-top: 1.5rem; }
+  .content h2 { font-size: 1.5rem; font-weight: 600; margin: 0 0 1rem; padding-bottom: 0.4rem; border-bottom: 1px solid var(--border); }
+  .content h2 .num { color: var(--accent); margin-right: 0.5rem; font-variant-numeric: tabular-nums; }
+  .content p { margin: 0.8rem 0; }
+  .content ul, .content ol { padding-left: 1.5rem; }
+  .content li { margin: 0.4rem 0; }
+  .code-wrap { position: relative; margin: 1rem 0; }
+  pre { margin: 0; background: var(--bg-code); border: 1px solid var(--border); border-radius: 8px; padding: 1rem 1.1rem; overflow-x: auto; font-family: var(--mono); font-size: 0.88rem; line-height: 1.5; }
+  pre code { font-family: inherit; background: none; padding: 0; }
+  :not(pre) > code { font-family: var(--mono); background: rgba(110,118,129,0.2); padding: 0.15rem 0.35rem; border-radius: 4px; font-size: 0.88em; }
+  .copy-btn { position: absolute; top: 8px; right: 8px; background: var(--bg-soft); color: var(--text-dim); border: 1px solid var(--border); border-radius: 6px; padding: 0.3rem 0.55rem; font-size: 0.78rem; cursor: pointer; opacity: 0; transition: opacity 0.15s; }
+  .code-wrap:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { background: var(--border); color: var(--text); }
+  .copy-btn.copied { color: var(--green); border-color: var(--green); opacity: 1; }
+  .traps { border: 1px solid var(--border); border-left: 3px solid var(--red); border-radius: 8px; padding: 1.25rem 1.5rem; background: var(--bg-soft); margin-top: 1rem; }
+  .traps h2 { border: none; padding: 0; margin: 0 0 1rem; color: var(--red); }
+  .traps dl { margin: 0; }
+  .traps dt { font-weight: 600; margin-top: 1rem; }
+  .traps dt:first-child { margin-top: 0; }
+  .traps dd { margin: 0.25rem 0 0; color: var(--text-dim); }
+  footer { border-top: 1px solid var(--border); padding: 1.5rem 2rem; text-align: center; color: var(--text-muted); font-size: 0.85rem; }
+  @media (max-width: 820px) { .layout { grid-template-columns: 1fr; padding: 1.25rem; gap: 1.25rem; } .toc { position: static; max-height: none; border-bottom: 1px solid var(--border); padding-bottom: 1rem; } .hero { padding: 2rem 1.25rem 1.5rem; } .hero h1 { font-size: 1.7rem; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <h1>Liberating Windows from OneDrive</h1>
+    <p class="lead">OneDrive redirects Desktop, Documents, Pictures and Downloads into a synced folder. When it misbehaves, basic file operations fail and the fix is not obvious. This removes it completely and makes it stay removed.</p>
+    <div class="badges">
+      <span class="badge"><span class="dot"></span> Verified on Windows 11</span>
+      <span class="badge time"><span class="dot"></span> ~20 minutes plus a reboot</span>
+    </div>
+  </div>
+</header>
+<div class="layout">
+  <nav class="toc" aria-label="Table of contents">
+    <h2>Contents</h2>
+    <ol>
+      <li><a href="#before">Before you start</a></li>
+      <li><a href="#copy">Copy files back</a></li>
+      <li><a href="#unlink">Unlink</a></li>
+      <li><a href="#restore">Restore known folders</a></li>
+      <li><a href="#uninstall">Uninstall</a></li>
+      <li><a href="#block">Block permanently</a></li>
+      <li><a href="#leftovers">Remove leftovers</a></li>
+      <li><a href="#explorer">Explorer sidebar</a></li>
+      <li><a href="#guard">Install the guard</a></li>
+      <li><a href="#verify">Reboot and verify</a></li>
+      <li><a href="#traps">Traps</a></li>
+    </ol>
+  </nav>
+  <main class="content">
+    <section id="before">
+      <h2><span class="num">0</span>Before you start</h2>
+      <p>If any file shows a cloud icon rather than a green tick, it is a placeholder. Unlinking OneDrive with placeholders present leaves files that will not open.</p>
+      <p>Open OneDrive settings and choose <strong>Always keep on this device</strong>, then <strong>Download all files</strong>. Wait for every icon to turn green.</p>
+      <p>Back up.</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="robocopy %USERPROFILE% D:\backup\profile /E /XJ /R:1 /W:1">copy</button>
+        <pre><code>robocopy %USERPROFILE% D:\backup\profile /E /XJ /R:1 /W:1</code></pre>
+      </div>
+    </section>
+
+    <section id="copy">
+      <h2><span class="num">1</span>Copy everything back to real folders</h2>
+      <p>Do this while OneDrive is still installed and running, so placeholders hydrate.</p>
+      <p>Save as <code>C:\Tools\onedrive-migrate.ps1</code>:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy-migrate>copy</button>
+        <pre id="migrate-script"><code># onedrive-migrate.ps1
+[CmdletBinding()] param([switch])
+
+ = 'Stop'
+ = Join-Path :USERPROFILE 'OneDrive'
+
+ = @{
+  'Desktop'   = 'Desktop'
+  'Documents' = 'Documents'
+  'Pictures'  = 'Pictures'
+  'Downloads' = 'Downloads'
+}
+
+foreach ( in .Keys) {
+   = Join-Path  
+   = Join-Path :USERPROFILE []
+  if (-not (Test-Path )) { Write-Host "skip  (missing): "; continue }
+
+  Write-Host "copy  -> "
+  if () { continue }
+
+  New-Item -ItemType Directory -Force -Path  | Out-Null
+  # /E = subdirs, /XJ = skip junctions, /R:1 /W:1 = retry once
+  &amp; robocopy   /E /XJ /R:1 /W:1 /NP /NFL /NDL | Out-Null
+}
+
+Write-Host "Done. Verify the destinations before deleting anything from OneDrive."</code></pre>
+      </div>
+      <p>Dry run first, then for real:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="cd :USERPROFILE
+.\onedrive-migrate.ps1 -DryRun
+.\onedrive-migrate.ps1">copy</button>
+        <pre><code>cd :USERPROFILE
+.\onedrive-migrate.ps1 -DryRun
+.\onedrive-migrate.ps1</code></pre>
+      </div>
+      <p>Verify the destinations before deleting anything from OneDrive.</p>
+    </section>
+
+    <section id="unlink">
+      <h2><span class="num">2</span>Unlink</h2>
+      <p>OneDrive tray icon, gear, Settings, Account, <strong>Unlink this PC</strong>.</p>
+    </section>
+
+    <section id="restore">
+      <h2><span class="num">3</span>Restore the known folders</h2>
+      <p>For each of Desktop, Documents, Pictures, Downloads: right-click, Properties, Location, <strong>Restore Default</strong>, then move contents out of OneDrive.</p>
+    </section>
+
+    <section id="uninstall">
+      <h2><span class="num">4</span>Uninstall</h2>
+      <p>Elevated PowerShell. Check elevation first:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="(New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltinRole]::Administrator)">copy</button>
+        <pre><code>(New-Object Security.Principal.WindowsPrincipal([Security.Principal.WindowsIdentity]::GetCurrent())).IsInRole([Security.Principal.WindowsBuiltinRole]::Administrator)</code></pre>
+      </div>
+      <p>Must print <strong>True</strong>. Then:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="winget uninstall --id Microsoft.OneDrive --accept-source-agreements">copy</button>
+        <pre><code>winget uninstall --id Microsoft.OneDrive --accept-source-agreements</code></pre>
+      </div>
+      <p>If winget does not know it:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="Get-AppxPackage -AllUsers *OneDrive* | Remove-AppxPackage -AllUsers">copy</button>
+        <pre><code>Get-AppxPackage -AllUsers *OneDrive* | Remove-AppxPackage -AllUsers</code></pre>
+      </div>
+    </section>
+
+    <section id="block">
+      <h2><span class="num">5</span>Block it permanently</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' -Force | Out-Null
+Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' -Name DisableFileSyncNGSC -Value 1 -Type DWord">copy</button>
+        <pre><code>New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' -Force | Out-Null
+Set-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' -Name DisableFileSyncNGSC -Value 1 -Type DWord</code></pre>
+      </div>
+    </section>
+
+    <section id="leftovers">
+      <h2><span class="num">6</span>Remove leftovers</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force
+Remove-Item ":LOCALAPPDATA\Microsoft\OneDrive" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item ":PROGRAMDATA\Microsoft\OneDrive" -Recurse -Force -ErrorAction SilentlyContinue">copy</button>
+        <pre><code>Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force
+Remove-Item ":LOCALAPPDATA\Microsoft\OneDrive" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item ":PROGRAMDATA\Microsoft\OneDrive" -Recurse -Force -ErrorAction SilentlyContinue</code></pre>
+      </div>
+      <p>Leave <code>%USERPROFILE%\OneDrive</code> until you have compared it with your copies.</p>
+    </section>
+
+    <section id="explorer">
+      <h2><span class="num">7</span>Explorer sidebar</h2>
+      <p>In <code>regedit</code>, delete <code>HKEY_CLASSES_ROOT\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}</code>.</p>
+    </section>
+    <section id="guard">
+      <h2><span class="num">8</span>Install the guard</h2>
+      <p>Feature updates restore OneDrive. A scheduled task that re-applies the block and notifies you is the difference between a fix and a recurring chore.</p>
+      <p>Save as <code>C:\Tools\onedrive-guard.ps1</code>:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy-guard>copy</button>
+        <pre id="guard-script"><code># onedrive-guard.ps1
+# Re-applies the OneDrive block if it reappears. Silent when clean.
+ = 'SilentlyContinue'
+ = 'OneDriveGuard'
+   = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive'
+      = Get-AppxPackage -Name Microsoft.OneDrive
+     = Get-Process OneDrive
+    = 
+
+if () {
+   | Remove-AppxPackage -AllUsers
+   = 
+}
+if () {
+   | Stop-Process -Force
+   = 
+}
+if (-not (Test-Path ) -or ((Get-ItemProperty ).DisableFileSyncNGSC -ne 1)) {
+  New-Item -Path  -Force | Out-Null
+  Set-ItemProperty -Path  -Name DisableFileSyncNGSC -Value 1 -Type DWord
+   = 
+}
+
+if () {
+   = "OneDrive reappeared and was removed by OneDrive Guard."
+  try {
+    if (-not [System.Diagnostics.EventLog]::SourceExists()) {
+      New-EventLog -Source  -LogName Application
+    }
+    Write-EventLog -LogName Application -Source  -EntryType Warning -EventId 1 -Message 
+  } catch {}
+  [System.Reflection.Assembly]::LoadWithPartialName('System.Windows.Forms') | Out-Null
+   = New-Object System.Windows.Forms.NotifyIcon
+  .Icon = [System.Drawing.SystemIcons]::Warning
+  .BalloonTipTitle = 'OneDrive Guard'
+  .BalloonTipText  = 
+  .Visible = 
+  .ShowBalloonTip(5000)
+  Start-Sleep -Seconds 6
+  .Dispose()
+}</code></pre>
+      </div>
+      <p>Test it elevated. Then register two tasks:</p>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="schtasks /create /tn "OneDrive Guard" /tr "powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Tools\onedrive-guard.ps1" /sc onlogon /rl highest /f
+schtasks /create /tn "OneDrive Guard Daily" /tr "powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Tools\onedrive-guard.ps1" /sc daily /st 12:00 /rl highest /f">copy</button>
+        <pre><code>schtasks /create /tn "OneDrive Guard" /tr "powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Tools\onedrive-guard.ps1" /sc onlogon /rl highest /f
+schtasks /create /tn "OneDrive Guard Daily" /tr "powershell -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File C:\Tools\onedrive-guard.ps1" /sc daily /st 12:00 /rl highest /f</code></pre>
+      </div>
+      <p>Silent when clean. On a reappearance it kills the process, removes the package, re-applies the policy, writes a <strong>Warning</strong> to the Application log under source <code>OneDriveGuard</code>, and shows a balloon.</p>
+    </section>
+
+    <section id="verify">
+      <h2><span class="num">9</span>Reboot and verify</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" data-copy="Get-AppxPackage *OneDrive*
+Get-Process OneDrive -ErrorAction SilentlyContinue
+Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' | Select DisableFileSyncNGSC">copy</button>
+        <pre><code>Get-AppxPackage *OneDrive*
+Get-Process OneDrive -ErrorAction SilentlyContinue
+Get-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' | Select DisableFileSyncNGSC</code></pre>
+      </div>
+      <p>Want nothing, an error, and <code>1</code>.</p>
+    </section>
+
+    <section id="traps">
+      <h2>Traps</h2>
+      <div class="traps">
+        <dl>
+          <dt>"Access is denied" on the policy</dt>
+          <dd>The window is not elevated. Win+X, Terminal (Admin). Check with the elevation one-liner above.</dd>
+          <dt>Rename of <code>OneDriveSetup.exe</code> fails even as admin</dt>
+          <dd>System32 is TrustedInstaller-owned. Either <code>takeown</code> and <code>icacls</code> first, or skip it; the policy is what matters.</dd>
+          <dt><code>Get-AppxPackage -AllUsers</code> denied</dt>
+          <dd>Needs elevation. Drop <code>-AllUsers</code> to remove only for the current user.</dd>
+          <dt>Files will not open after unlinking</dt>
+          <dd>Placeholders were never hydrated. Sign back in, download all.</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+</div>
+<footer>
+  Liberating Windows from OneDrive · Self-contained static page · No tracking, no external resources.
+</footer>
+<script>
+(function () {
+  function copyText(text, btn) {
+    navigator.clipboard.writeText(text).then(function () {
+      var old = btn.textContent;
+      btn.textContent = 'copied';
+      btn.classList.add('copied');
+      setTimeout(function () { btn.textContent = old; btn.classList.remove('copied'); }, 1200);
+    }).catch(function () {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      btn.textContent = 'copied'; btn.classList.add('copied');
+      setTimeout(function () { btn.textContent = 'copy'; btn.classList.remove('copied'); }, 1200);
+    });
+  }
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = null;
+      if (btn.hasAttribute('data-copy'))            text = btn.getAttribute('data-copy');
+      else if (btn.hasAttribute('data-copy-migrate')) text = document.getElementById('migrate-script').textContent;
+      else if (btn.hasAttribute('data-copy-guard'))  text = document.getElementById('guard-script').textContent;
+      if (text) copyText(text.trim(), btn);
+    });
+  });
+})();
+</script>
+</body>
+</html>

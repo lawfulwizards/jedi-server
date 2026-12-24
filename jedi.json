@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "jedi": {
+      "httpUrl": "http://127.0.0.1:8777/mcp",
+      "headers": { "Authorization": "Bearer VENICE_ADMIN_KEY_awWFXt7imawkS4EraceWFuK5BV_A6UiVdYSmnJN0tw" }
+    }
+  }
+}

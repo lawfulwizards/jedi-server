@@ -1,0 +1,9 @@
+total 0
+drwxrwxrwx 1 root root 4096 Dec 24 15:00 .
+drwxrwxrwx 1 root root 4096 Dec 24 15:04 ..
+-rwxrwxrwx 1 root root  395 Dec 24 15:00 README.md
+---MNT---
+total 0
+drwxrwxrwx 1 root root 4096 Dec 24 14:29 .
+drwxrwxrwx 1 root root 4096 Dec 24 15:04 ..
+drwxrwxrwx 1 root root 4096 Dec 24 15:02 c

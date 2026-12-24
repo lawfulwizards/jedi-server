@@ -1,0 +1,5 @@
+# Build outputs / editor cruft
+*.log
+.DS_Store
+.vscode/
+.idea/

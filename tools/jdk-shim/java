@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+here=$(dirname -- "$0")
+[ -f "$here/../jedi.env" ] || { echo "missing tools/jedi.env" >&2; exit 1; }
+. "$here/../jedi.env"
+exec "$JAVA_EXE" "$@"

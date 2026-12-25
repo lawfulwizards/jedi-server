@@ -7,3 +7,4 @@ local.properties
 *.hprof
 jedi.properties
 *.zip
+tools/jedi.env

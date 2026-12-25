@@ -8,3 +8,4 @@ local.properties
 jedi.properties
 *.zip
 tools/jedi.env
+.llm_session/

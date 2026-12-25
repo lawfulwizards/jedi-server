@@ -69,4 +69,9 @@ Unsafe -> stop before mutating, even mid-task.
 
 Work that skipped a gate gets reverted, not patched. A droid that repeatedly
 guesses gets a narrower brief, not a longer one.
+
+## Workspace paths
+
+Never hardcode an absolute user path; resolve with ./tools/jws.
+
 EOF

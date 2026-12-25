@@ -1,7 +1,9 @@
 #!/bin/sh
 set -eu
 [ $# -ge 1 ] || { echo "usage: jws <name>" >&2; exit 2; }
-. "$HOME/.jedi.env"
-p="$JEDI_WS/$1"
+here=$(dirname -- "$0")
+[ -f "$here/jedi.env" ] || { echo "missing tools/jedi.env" >&2; exit 1; }
+. "$here/jedi.env"
+p="$here/../../../..//$1"
 [ -d "$p" ] || { echo "no such path: $p" >&2; exit 1; }
 printf '%s\n' "$p"

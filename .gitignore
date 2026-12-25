@@ -9,3 +9,5 @@ jedi.properties
 *.zip
 tools/jedi.env
 .llm_session/
+init-printcp.gradle.kts
+build/runtime.classpath

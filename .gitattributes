@@ -5,6 +5,7 @@
 *.properties text
 *.sh text eol=lf
 gradlew text eol=lf
+tools/jdk-shim/java text eol=lf
 *.bat text eol=crlf
 *.jar binary
 *.exe binary

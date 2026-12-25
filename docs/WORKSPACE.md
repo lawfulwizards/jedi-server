@@ -8,6 +8,8 @@ The droid runs under WSL2 on Windows. The workspace root — the parent that hol
 
 `JEDI_PKI` — absolute path to the CA directory, Windows form with forward slashes (`C:/Users/lawfu/jedi/pki`). Never `/mnt/c/...`: the JVM reads it through `FileInputStream` and cannot resolve a POSIX path, even though the shell can.
 
+The CA is per-machine and never committed — regenerate it with the Stage 3 commands on a new box.
+
 Invoke Gradle via `./tools/gw`; `./gradlew` cannot resolve the POSIX classpath its wrapper computes when the launching JVM is a Windows `java.exe`.
 
 `saber` is the droid-owned working clone of the primary Saber tree at `/mnt/c/Users/lawfu/AndroidStudioProjects/Saber`. Its `origin` remote points at that primary tree, so pushes from the clone flow back to the primary. The clone is the droid's work surface; the primary is the source of truth.

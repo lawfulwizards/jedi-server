@@ -2,6 +2,8 @@ package com.hibernicus.jedi
 
 import com.sun.net.httpserver.HttpExchange
 import com.sun.net.httpserver.HttpServer
+import com.hibernicus.jedi.proxy.Certs
+import com.hibernicus.jedi.proxy.ProxyServer
 import kotlinx.serialization.json.*
 import java.net.InetSocketAddress
 import java.util.concurrent.Executors
@@ -12,6 +14,10 @@ fun main() {
     runCatching { Config.validate() }.onFailure {
         System.err.println(it.message)
         return
+    }
+    if (Config.proxyEnabled) {
+        Certs.init("${Config.pki}/jedi-ca.key", "${Config.pki}/jedi-ca.pem")
+        ProxyServer.start(Config.proxyPort)
     }
     val server = HttpServer.create(InetSocketAddress("127.0.0.1", Config.port), 0)
     server.executor = Executors.newFixedThreadPool(4)

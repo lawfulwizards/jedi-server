@@ -9,3 +9,11 @@ package=com.hibernicus.saber
 
 port=8777
 readOnly=true
+
+# CA directory (Windows forward-slash form); the proxy mints leaves from it
+pki=C:/Users/lawfu/jedi/pki
+
+# CONNECT proxy: intercepts venice.ai / *.venice.ai for TLS termination,
+# blind-tunnels everything else. Disable to run the MCP server alone.
+proxyEnabled=true
+proxyPort=8747

@@ -74,6 +74,11 @@ object Config {
     val readOnly: Boolean = v("JEDI_READ_ONLY", "readOnly")?.toBoolean() ?: false
     val token: String = v("JEDI_TOKEN", "token") ?: generateAndPersist()
 
+    /** Absolute path to the CA directory, Windows forward-slash form. */
+    val pki: String = v("JEDI_PKI", "pki") ?: "C:/Users/lawfu/jedi/pki"
+    val proxyEnabled: Boolean = v("JEDI_PROXY_ENABLED", "proxyEnabled")?.toBoolean() ?: true
+    val proxyPort: Int = v("JEDI_PROXY_PORT", "proxyPort")?.toIntOrNull() ?: 8747
+
     private fun generateAndPersist(): String {
         val t = ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
         if (Files.exists(file)) {

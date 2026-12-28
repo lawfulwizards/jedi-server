@@ -15,7 +15,7 @@ object Proc {
                 while (true) {
                     val n = r.read(chunk)
                     if (n < 0) break
-                    if (buf.length < maxBytes) buf.append(chunk, 0, n)
+                    if (buf.length < maxBytes) buf.appendRange(chunk, 0, n)
                 }
             }
         }.apply { isDaemon = true; start() }

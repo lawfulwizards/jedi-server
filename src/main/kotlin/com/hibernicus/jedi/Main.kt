@@ -78,8 +78,8 @@ private fun dispatch(req: JsonObject): JsonElement? {
             putJsonArray("tools") {
                 Tools.all.forEach { t ->
                     add(buildJsonObject {
-                        put("name", t.name);
-                        put("description", t.description);
+                        put("name", t.name)
+                        put("description", t.description)
                         put("inputSchema", t.schema) })
                 }
             }

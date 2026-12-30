@@ -31,9 +31,19 @@ object Config {
                 runCatching { Files.readString(Paths.get("/proc/version")) }
                     .getOrDefault("").contains("microsoft", true)
 
+    /**
+     * True when the running JVM is a Windows `java.exe` (cannot read /mnt/c paths).
+     * Under WSL interop, `WSL_DISTRO_NAME` is force-injected into every child,
+     * including the Windows JVM, so `isWsl()` alone is not a reliable signal for
+     * whether to translate `C:/...` to `/mnt/c/...`. Only a Linux JVM inside WSL
+     * benefits from that translation; a Windows JVM must keep the drive letter.
+     */
+    private fun isWindowsJvm(): Boolean =
+        System.getProperty("os.name").startsWith("Windows", ignoreCase = true)
+
     private fun normalizePath(input: String): String {
         var s = input.trim().trim('"', '\'').replace('\\', '/')
-        if (isWsl() && Regex("^[A-Za-z]:/").containsMatchIn(s)) {
+        if (isWsl() && !isWindowsJvm() && Regex("^[A-Za-z]:/").containsMatchIn(s)) {
             s = "/mnt/${s[0].lowercaseChar()}" + s.substring(2)
         }
         val home = System.getProperty("user.home")

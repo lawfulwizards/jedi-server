@@ -11,3 +11,6 @@ tools/jedi.env
 .llm_session/
 init-printcp.gradle.kts
 build/runtime.classpath
+jedi.json
+jedi.json
+jedi.json

@@ -35,7 +35,7 @@ Run the full audit brief below. Append everything to `docs/AUDIT.md` (create fre
 
 ### Audit brief (reproduced in full)
 
-Repo: `C:/Users/lawfu/jedi/jedi-server/bin/jedi-server`. Out of tree for DROID-CODE scope rules — read `docs/WORKSPACE.md` first for the launcher and path conventions.
+Repo: `C:/Users/lawfu/jedi/jedi-server`. Out of tree for DROID-CODE scope rules — read `docs/WORKSPACE.md` first for the launcher and path conventions.
 
 Objective. Produce a complete, evidence-backed inventory of everything in and around this repo, classify every item, and propose a target layout. Analysis only — do not delete, move or reorganise anything inside the repo. The one exception is the confirmed external deletions in step 5.
 
@@ -69,9 +69,9 @@ Deliverable: append everything to `docs/AUDIT.md`, created fresh. Structure it e
 
 5. Confirmed external deletions. Outside the repo, already agreed. List contents first, then delete:
    - `ls -la /mnt/c/Users/lawfu/jedi/jedi-server/bin/`
-   - `find /mnt/c/Users/lawfu/jedi/jedi-server/bin/jedi-server-old -type f | wc -l`
+   - `find /mnt/c/Users/lawfu/jedi/jedi-server-old -type f | wc -l`
    - `find /mnt/c/Users/lawfu/jedi -maxdepth 3 -name '*.zip' -print`
-   - `rm -rf /mnt/c/Users/lawfu/jedi/jedi-server/bin/jedi-server-old`
+   - `rm -rf /mnt/c/Users/lawfu/jedi/jedi-server-old`
    - `rm -f /mnt/c/Users/lawfu/jedi/jedi-server/bin/*.zip`
    - If a zip's name suggests it's not a first-build download, report before deleting it.
 
@@ -88,7 +88,7 @@ Run it in order, appending to `docs/AUDIT.md` as you go, and report at the end w
 - `init-printcp.gradle.kts` — `tools/smoke.sh` reads `build/runtime.classpath` that it writes (gitignored).
 
 ## Confirmed external deletions, not yet done
-- `/mnt/c/Users/lawfu/jedi/jedi-server/bin/jedi-server-old/` — remove.
+- `/mnt/c/Users/lawfu/jedi/jedi-server-old/` — remove.
 - `*.zip` under `/mnt/c/Users/lawfu/jedi/jedi-server/bin/` — remove.
 
 ## Tooling note for the next agent

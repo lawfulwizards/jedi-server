@@ -1,9 +1,10 @@
 #!/bin/sh
 set -eu
-[ $# -ge 1 ] || { echo "usage: jws <name>" >&2; exit 2; }
-here=$(dirname -- "$0")
+here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 [ -f "$here/jedi.env" ] || { echo "missing tools/jedi.env" >&2; exit 1; }
 . "$here/jedi.env"
-p="$here/../../../..//$1"
+name=${1:-${JEDI_WORKSPACE:-saber}}
+root=$(cd -- "$here/../.." && pwd -P)
+p=$root/$name
 [ -d "$p" ] || { echo "no such path: $p" >&2; exit 1; }
-printf '%s\n' "$p"
+printf "%s\n" "$p"

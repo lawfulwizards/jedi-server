@@ -4,4 +4,8 @@ here=$(dirname -- "$0")
 cd "$here/.."
 [ -f tools/jedi.env ] || { echo "missing tools/jedi.env" >&2; exit 1; }
 . tools/jedi.env
+if [ -z "${JAVA_EXE:-}" ]; then
+  if [ -n "${JAVA_HOME:-}" ]; then JAVA_EXE="$JAVA_HOME/bin/java.exe"; else JAVA_EXE=$(command -v java) || { echo "no java found" >&2; exit 1; }; fi
+fi
+case "$JAVA_EXE" in /mnt/?/*) JAVA_EXE=$(printf "%s" "$JAVA_EXE" | sed "s|^/mnt/\([a-zA-Z]\)/|/\1/|") ;; esac
 exec "$JAVA_EXE" -cp gradle/wrapper/gradle-wrapper.jar org.gradle.wrapper.GradleWrapperMain "$@"

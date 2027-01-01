@@ -12,4 +12,4 @@ export LLM_TIMEOUT=${LLM_TIMEOUT:-900}
 export LLM_ARTIFACT_CHARS=${LLM_ARTIFACT_CHARS:-100000}
 export LLM_TURN_TOOL_CHARS=${LLM_TURN_TOOL_CHARS:-400000}
 export LLM_SUMMARIZE_AT=${LLM_SUMMARIZE_AT:-0.75}
-exec "$bin" "$@"
+exec "$bin" "$@" 2>>/c/Users/lawfu/bridge.log

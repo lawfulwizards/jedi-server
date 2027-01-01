@@ -10,7 +10,10 @@ import java.util.concurrent.Executors
 
 private const val PROTOCOL = "2025-06-18"
 
-fun main() {
+private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+
+fun main(args: Array<String>) {
+    if (args.any { it == "--stdio" }) return runStdio()
     runCatching { Config.validate() }.onFailure {
         System.err.println(it.message)
         return
@@ -32,6 +35,29 @@ fun main() {
     println("read-only : ${Config.readOnly}")
     println("token     : ${Config.token}")
 
+}
+
+/**
+ * JSON-RPC over stdin/stdout. No bind, no bearer: a stdio child is already
+ * private to its parent. stdout carries protocol only, so startup goes to
+ * stderr.
+ */
+private fun runStdio() {
+    System.err.println("jedi-server stdio")
+    System.err.println("root      : ${Config.root}")
+    System.err.println("read-only : ${Config.readOnly}")
+    while (true) {
+        val line = readlnOrNull() ?: break
+        if (line.isBlank()) continue
+        val req = runCatching { json.parseToJsonElement(line).jsonObject }.getOrNull()
+        if (req == null) {
+            println("""{"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"parse error"}}""")
+            System.out.flush()
+            continue
+        }
+        dispatch(req)?.let { println(it.toString()) }
+        System.out.flush()
+    }
 }
 
 private fun handle(ex: HttpExchange) {

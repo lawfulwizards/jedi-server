@@ -83,6 +83,8 @@ object Config {
     val port: Int = v("JEDI_PORT", "port")?.toIntOrNull() ?: 8777
     val readOnly: Boolean = v("JEDI_READ_ONLY", "readOnly")?.toBoolean() ?: false
     val token: String = v("JEDI_TOKEN", "token") ?: generateAndPersist()
+    /** Venice API key, env only, never persisted. */
+    val veniceKey: String? = System.getenv("JEDI_VENICE_KEY")?.takeIf { it.isNotBlank() }
 
     /** Absolute path to the CA directory, Windows forward-slash form. */
     val pki: String = v("JEDI_PKI", "pki") ?: "C:/Users/lawfu/jedi/pki"

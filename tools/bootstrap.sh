@@ -2,7 +2,7 @@
 set -eu
 here=$(cd -- "$(dirname -- "$0")" && pwd -P)
 root=$here/..
-sha=4b5f85f3c39a8dace31192cc9da61a4f9e22eb2e
+sha=29888f93dbd29e4d3bfe02980bab593db92a98fe
 dest=$root/../jedi-acp-bridge
 command -v cargo >/dev/null || { echo "cargo not found; install rustup first" >&2; exit 1; }
 if [ ! -d "$dest/.git" ]; then

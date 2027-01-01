@@ -12,3 +12,4 @@ tools/jedi.env
 init-printcp.gradle.kts
 build/runtime.classpath
 jedi.json
+vendor/

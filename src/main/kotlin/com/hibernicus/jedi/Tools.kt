@@ -28,6 +28,14 @@ object Tools {
     private val COMMON get() = "${Config.module}/src/commonMain"
     private val WORLD get() = Config.tuneFile
 
+    /**
+     * Always exposed, whatever the profile. Everything not listed here is
+     * project-specific and appears only when a profile names it in `tools=`.
+     */
+    private val CORE = setOf(
+        "git_status", "git_diff", "git_commit_intent", "gradle_task", "run_task"
+    )
+
     /** Every *Main source set except commonMain. */
     private fun platformDirs(): List<String> {
         val src = Config.resolveInside("${Config.module}/src")
@@ -186,8 +194,19 @@ object Tools {
             schema(mapOf("task" to enumOf("shadowJar", "build", "test")), listOf("task"))
         ) { a ->
             Proc.run(listOf("./gradlew", a["task"]!!.jsonPrimitive.content, "--console=plain"), timeoutSec = 600)
+        },
+
+        Tool(
+            "run_task",
+            "Run a project task declared in the active profile.",
+            true,
+            schema(mapOf("task" to enumOf(*Config.tasks.keys.toTypedArray())), listOf("task"))
+        ) { a ->
+            val name = a["task"]!!.jsonPrimitive.content
+            val cmd = Config.tasks[name] ?: return@Tool "unknown task: $name"
+            Proc.run(listOf("sh", "-c", cmd), timeoutSec = 900)
         }
-    )
+    ).filter { it.name in CORE || it.name in Config.enabledTools }
 
     fun byName(n: String) = all.firstOrNull { it.name == n }
 }

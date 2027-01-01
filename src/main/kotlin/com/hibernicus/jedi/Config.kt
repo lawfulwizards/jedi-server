@@ -69,8 +69,8 @@ object Config {
     val tuneFile: String = v("JEDI_TUNE_FILE", "tuneFile")
         ?: "$module/src/commonMain/kotlin/$pkgPath/SaberWorld.kt"
 
-    val tuneParams: Map<String, ClosedFloatingPointRange<Float>> = run {
-        val spec = v("JEDI_TUNE_PARAMS", "tuneParams") ?: ""
+    val tuneParams: Map<String, ClosedFloatingPointRange<Float>> get() = run {
+        val spec = profileProps["tuneParams"] ?: v("JEDI_TUNE_PARAMS", "tuneParams") ?: ""
         spec.split(',').mapNotNull { part ->
             val bits = part.split(':')
             if (bits.size != 3) return@mapNotNull null
@@ -90,6 +90,40 @@ object Config {
     val pki: String = v("JEDI_PKI", "pki") ?: "C:/Users/lawfu/jedi/pki"
     val proxyEnabled: Boolean = v("JEDI_PROXY_ENABLED", "proxyEnabled")?.toBoolean() ?: true
     val proxyPort: Int = v("JEDI_PROXY_PORT", "proxyPort")?.toIntOrNull() ?: 8747
+
+    /**
+     * Project profile name, read from `profiles/<name>.properties` beside this
+     * config. Empty or missing means core tools only — the server stays usable
+     * for git and Gradle without knowing anything about the project.
+     */
+    val profile: String? = v("JEDI_PROFILE", "profile")
+
+    private val profileProps: Map<String, String> = run {
+        val name = profile ?: return@run emptyMap()
+        val dir = file.parent?.resolve("profiles") ?: Paths.get("profiles")
+        val f = dir.resolve("$name.properties")
+        if (!Files.exists(f)) return@run emptyMap()
+        Files.readAllLines(f)
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && !it.startsWith("#") }
+            .mapNotNull { line ->
+                val i = line.indexOf('=')
+                if (i <= 0) null else line.substring(0, i).trim() to line.substring(i + 1).trim()
+            }
+            .toMap()
+    }
+
+    /** Extra tools enabled by the profile, on top of the always-on core set. */
+    val enabledTools: Set<String> = (profileProps["tools"] ?: "")
+        .split(',')
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }
+        .toSet()
+
+    /** Named commands the `run_task` tool may execute. */
+    val tasks: Map<String, String> = profileProps
+        .filterKeys { it.startsWith("task.") }
+        .mapKeys { it.key.removePrefix("task.") }
 
     private fun generateAndPersist(): String {
         val t = ByteArray(24).also { SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
